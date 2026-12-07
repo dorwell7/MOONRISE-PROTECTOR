@@ -7,6 +7,7 @@ from discord.ext import commands
 
 TOKEN = os.environ["TOKEN"]
 LOG_CHANNEL_ID = 0        # channel ID for logs (0 = console only)
+OWNER_ID = 1105629019795365960   # DM alerts go here
 RESTORE_DELAY = 5         # seconds before restoring deleted roles/channels
 MASS_LIMIT, MASS_WINDOW = 5, 60     # 5 actions in 60 seconds = attack
 CLEANUP_WINDOW = 120      # undo/cleanup actions from the last 120 seconds
@@ -52,6 +53,13 @@ async def log(guild, text):
     if ch:
         try: await ch.send(text)
         except discord.HTTPException: pass
+    if OWNER_ID:
+        try:
+            owner = bot.get_user(OWNER_ID) or await bot.fetch_user(OWNER_ID)
+            await owner.send(f"**{guild.name}**\n{text}")
+        except discord.HTTPException:
+            pass
+
 
 def hit(store, key, limit, window):
     now, q = time.time(), store[key]
